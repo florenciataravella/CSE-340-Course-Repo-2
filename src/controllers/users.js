@@ -2,6 +2,9 @@ import bcrypt from 'bcrypt';
 import {createUser} from '../models/users.js';
 import {authenticateUser} from '../models/users.js';
 import { getAllUsers } from '../models/users.js';
+import { addVolunteer } from '../models/users.js';
+import { getAllProjects } from '../models/projects.js';
+import { showVolunteersProjects } from '../models/users.js';
 
 const showUserRegistrationForm = (req, res) => {
     res.render('register', { title: 'User Registration' });
@@ -44,7 +47,7 @@ const processLoginForm = async (req, res) => {
             res.redirect('/');
             } else{
                 req.flash('error','Invalid email or password.')
-                req.redirect('/login');
+                res.redirect('/login');
             }
     }
     catch(error){
@@ -95,7 +98,32 @@ const showUsersPage = async(req,res)=>{
 
     res.render('users', {title, users})
 
-}
+};
+const processAddVolunteer= async (req, res)=>{
+    const user = req.session.user;
+    const userId = user.user_id;
+    const projectId = req.params.id;
 
-export {showUserRegistrationForm, processUserRegistrationForm, showLoginForm, processLoginForm, processLogout, requireLogin, showDashboard, requireRole, showUsersPage};
+    try {
+        const volunteer = await addVolunteer(userId, projectId);
+        if (volunteer){
+            
+            req.flash('success', 'Volunteer added succesfully');
+            if (res.locals.NODE_ENV === 'development') {
+                console.log('Volunteer added:', volunteer);
+            };
+
+            res.redirect('/dashboard', showVolunteersProjects(userId));
+        } else {
+            req.flash ('errors', 'You have not been added to the project. Try again');
+            res. redirect('/dashboard')
+        }}
+        catch(error){
+        console.error('Error adding your name to the project:', error);
+        req.flash('error', 'An error occurred during login. Please try again.');
+        res.redirect('/dashboard');
+    }
+    };
+
+export {showUserRegistrationForm, processUserRegistrationForm, showLoginForm, processLoginForm, processLogout, requireLogin, showDashboard, requireRole, showUsersPage, processAddVolunteer};
 

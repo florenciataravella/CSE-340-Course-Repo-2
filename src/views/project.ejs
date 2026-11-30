@@ -16,6 +16,9 @@
         <a class="action-link secondary" href="/assign-categories/<%= projectDetails.project_id %>">Edit Categories</a>
     </div>
     <% } %>;
+    <% if (user){%>
+    <p class="create-link"> <a class="btn" href="/dashboard"> Volunteer for this project</a></p>
+    <% } %>
 </main>
  <%- include ('partials/footer.ejs') %>
 

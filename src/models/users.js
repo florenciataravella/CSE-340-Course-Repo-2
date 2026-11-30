@@ -61,7 +61,28 @@ const getAllUsers = async()=>{
             return null
         }
         return result.rows
-}
+};
+const addVolunteer = async (userId, projectId) =>{
+    const query =  `UPDATE volunteers_projects (user_id, project_id)
+        VALUES $1, $2;`
+        const queryParams = [userId, projectId]
+        const result = await db.query(query, queryParams);
+        return result.rows;
 
-export {createUser, findUserByEmail, authenticateUser, getAllUsers};
+};
+const showVolunteersProjects= async (userId)=>{
+    const query = ` SELECT p.project_name FROM
+        volunteers_projects vp 
+        JOIN volunteers v
+        ON vp.user_id = v.user_id
+        JOIN projects p
+        ON v.project_id = p.project_id; `
+
+        const result = await db.query (query, userId);
+        return result.rows;
+   
+};
+
+
+export {createUser, findUserByEmail, authenticateUser, getAllUsers, addVolunteer, showVolunteersProjects};
 

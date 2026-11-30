@@ -399,12 +399,17 @@ CREATE TABLE users (
     name VARCHAR(100) NOT NULL,
     email VARCHAR(100) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
-    role_id INTEGER REFERENCES roles(role_id),
+    role_id INTEGER DEFAULT 1 REFERENCES roles(role_id),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-ALTER TABLE roles
-ADD UNIQUE (role_name);
 UPDATE users 
 SET role_id=(SELECT role_id FROM roles
 WHERE role_name='admin')
 WHERE email='admin@example.com';
+
+CREATE TABLE volunteers_projects(
+user_id INTEGER NOT NULL REFERENCES users (user_id),
+project_id INTEGER NOT NULL REFERENCES projects (project_id),
+PRIMARY KEY (user_id, project_id)
+);
+SELECT * FROM volunteers_projects;
