@@ -8,10 +8,10 @@
             <a class="card-link" href="/project/<%= project.project_id %>"><strong><%= project.project_name %></strong></a>
             <span>Hosted by <a class="organization-link" href="/organization/<%= project.organization_id %>"><%= project.name %></a></span>
         </li>
-    <% }); %>
+    <% }) %>
 </ul>
 <% if(user && user.role_name==='admin'){ %>
     <p class="create-link"><a class="btn" href="/new-project">Add a new project</a></p>
-    <% } %>;
+    <% } %>
     </main>
     <%- include('partials/footer') %>

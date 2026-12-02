@@ -7,8 +7,23 @@
         <p class="dashboard-username"><span>Username</span><strong><%=email%></strong></p>
     </section>
     <% if(user && user.role_name === 'admin'){%>
-        <p class="create-link"><a class="btn" href="/users">See users</a></p>
+        <p class="create-link"><a class="btn" href="/volunteersProjects">See users</a></p>
     <% } %>
-    
+    <% if (user && user.volunteers && user.volunteers.length > 0) { %>
+        <section class="dashboard-volunteers" aria-label="My Projects">
+            <h2>My Projects</h2>
+            <ul>
+                <% user.volunteers.forEach(volunteer => { %>
+                    <li>
+                        <a class="card-link" href="/project/<%= volunteer.project_id %>"><strong><%= volunteer.project_name %></strong></a>
+                     
+                        <form class="remove-volunteer-form" action="/remove-volunteer/<%= volunteer.project_id %>" method="POST">
+                            <button type="submit" class="btn remove-volunteer">Remove</button>
+                        </form>
+                    </li>
+                <% }) %>
+            </ul>
+        </section>
+    <% } %>
 </main>
 <%-include ('partials/footer.ejs')%>

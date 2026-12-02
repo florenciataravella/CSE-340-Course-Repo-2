@@ -8,17 +8,21 @@
     <ul>
         <% categories.forEach(category => { %>
             <li><a href="/category/<%= category.category_id %>"><%= category.category_name %></a></li>
-        <% }); %>
+        <% }) %>
     </ul>
     <% if (user && user.role_name === 'admin') { %>
     <div class="detail-actions">
         <a class="action-link" href="/edit-project/<%= projectDetails.project_id %>">Edit Project</a>
         <a class="action-link secondary" href="/assign-categories/<%= projectDetails.project_id %>">Edit Categories</a>
     </div>
-    <% } %>;
-    <% if (user){%>
-    <p class="create-link"> <a class="btn" href="/dashboard"> Volunteer for this project</a></p>
     <% } %>
+    <% if (user){%>
+    <form action="/add-volunteer/<%= projectDetails.project_id %>" method="POST">
+        <button type="submit" class="btn <%= hasVolunteered ? 'volunteering' : '' %>"
+            <%= hasVolunteered ? 'disabled' : '' %>>
+            <%= hasVolunteered ? 'Already Volunteering' : 'Volunteer for this Project' %></button>
+    </form>
+<% } %>    
 </main>
  <%- include ('partials/footer.ejs') %>
 

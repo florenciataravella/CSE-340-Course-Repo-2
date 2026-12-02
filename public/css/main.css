@@ -544,7 +544,10 @@ main form button {
     cursor: pointer;
     transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
 }
-
+.btn.volunteering {
+    background-color: #74396d;
+    color: white;
+}
 .action-link:hover,
 .btn:hover,
 main form button:hover {

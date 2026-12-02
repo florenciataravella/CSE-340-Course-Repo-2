@@ -5,6 +5,7 @@ import { getAllUsers } from '../models/users.js';
 import { addVolunteer } from '../models/users.js';
 import { getAllProjects } from '../models/projects.js';
 import { showVolunteersProjects } from '../models/users.js';
+import { dropVolunteer } from '../models/users.js';
 
 const showUserRegistrationForm = (req, res) => {
     res.render('register', { title: 'User Registration' });
@@ -70,8 +71,10 @@ const requireLogin = (req, res, next) => {
     }
     next();
 };
-const showDashboard= (req,res)=>{
+const showDashboard= async (req,res)=>{
     const user = req.session.user;
+
+    user.volunteers = await showVolunteersProjects(user.user_id); // Fetch the user's volunteer projects
     res.render('dashboard', { 
         title: 'Dashboard',
         name: user.name,
@@ -113,17 +116,49 @@ const processAddVolunteer= async (req, res)=>{
                 console.log('Volunteer added:', volunteer);
             };
 
-            res.redirect('/dashboard', showVolunteersProjects(userId));
+            res.redirect('/dashboard');
         } else {
-            req.flash ('errors', 'You have not been added to the project. Try again');
-            res. redirect('/dashboard')
+            req.flash ('error', 'You have not been added to the project. Try again');
+            res.redirect('/dashboard') 
         }}
         catch(error){
+            if (error.code === '23505') {
+                req.flash('error', 'You are already registered as a volunteer for this project.');
+                 return res.redirect('/dashboard');
+            };
         console.error('Error adding your name to the project:', error);
-        req.flash('error', 'An error occurred during login. Please try again.');
+        req.flash('error', 'An error occurred during volunteer registration. Please try again.');
         res.redirect('/dashboard');
     }
     };
 
-export {showUserRegistrationForm, processUserRegistrationForm, showLoginForm, processLoginForm, processLogout, requireLogin, showDashboard, requireRole, showUsersPage, processAddVolunteer};
+    const processShowVolunteersProjects = async (req, res) => {
+        const user = req.session.user;
+        const userId = user.user_id;
+        const volunteers = await showVolunteersProjects(userId);
+        user.volunteers = volunteers; // Store the volunteers in the user object
+        res.redirect('/dashboard', { title: 'My Projects', volunteers });
+    };
+    const processDropVolunteer = async (req, res) => {
+        const user = req.session.user;
+        const userId = user.user_id;
+        const projectId = req.params.id;
+
+
+        try {
+            const volunteer = await dropVolunteer(userId, projectId);
+            if (volunteer) {
+                req.flash('success', 'Volunteer removed successfully');
+            } else {
+                req.flash('error', 'Failed to remove volunteer');
+            }
+            res.redirect('/dashboard');
+        } catch (error) {
+            console.error('Error removing volunteer:', error);
+            req.flash('error', 'An error occurred while removing the volunteer. Please try again.');
+            res.redirect('/dashboard');
+        }
+    };
+
+export {showUserRegistrationForm, processUserRegistrationForm, showLoginForm, processLoginForm, processLogout, requireLogin, showDashboard, requireRole, showUsersPage, processAddVolunteer, processShowVolunteersProjects, processDropVolunteer};
 

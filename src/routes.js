@@ -32,6 +32,10 @@ import { showDashboard } from './controllers/users.js';
 import { requireLogin } from './controllers/users.js';
 import { requireRole } from './controllers/users.js';
 import { showUsersPage } from './controllers/users.js';
+import { processAddVolunteer } from './controllers/users.js';
+import { processShowVolunteersProjects } from './controllers/users.js';
+import { processDropVolunteer } from './controllers/users.js';
+
 
 const router = express.Router();
 
@@ -63,6 +67,9 @@ router.get('/login', showLoginForm);
 router.post('/login', processLoginForm);
 router.get('/logout', processLogout);
 router.get('/dashboard',requireLogin, showDashboard);
+router.post('/add-volunteer/:id', requireLogin, processAddVolunteer);
+router.get('/volunteersProjects', requireLogin, processShowVolunteersProjects);
+router.post('/remove-volunteer/:id', requireLogin, processDropVolunteer);
 router.get('/users', requireRole('admin'), showUsersPage)
 
 export default router;
