@@ -21,8 +21,15 @@
         <button type="submit" class="btn <%= hasVolunteered ? 'volunteering' : '' %>"
             <%= hasVolunteered ? 'disabled' : '' %>>
             <%= hasVolunteered ? 'Already Volunteering' : 'Volunteer for this Project' %></button>
-    </form>
-<% } %>    
+    </form>  
+    <form action="/remove-volunteer/<%= projectDetails.project_id %>" method="POST">
+        <button type="submit" class="btn <%= !hasVolunteered ? 'volunteered' : '' %>"
+            <%= !hasVolunteered ? 'disabled' : '' %>>
+            <%= !hasVolunteered ? 'Not Volunteering' : 'Remove from Volunteering' %></button>
+    <% } %>  
+
+
+  
 </main>
  <%- include ('partials/footer.ejs') %>
 
